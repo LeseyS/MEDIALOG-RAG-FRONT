@@ -17,7 +17,7 @@ async function deliver(action: () => Promise<void>): Promise<void> {
   await attempt(action)
 }
 
-export function Feedback({ queryId }: { queryId: number }) {
+export function Feedback({ queryId, prompt = 'Ответ помог?' }: { queryId: number; prompt?: string }) {
   const [vote, setVote] = useState<Vote>(null)
   const [comment, setComment] = useState('')
   const [commentSent, setCommentSent] = useState(false)
@@ -46,7 +46,7 @@ export function Feedback({ queryId }: { queryId: number }) {
   return (
     <div className="mt-3 border-t border-line pt-3">
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <span className="text-muted">Ответ помог?</span>
+        <span className="text-muted">{prompt}</span>
         <VoteButton active={vote === true} onClick={() => choose(true)}>
           Помогло
         </VoteButton>

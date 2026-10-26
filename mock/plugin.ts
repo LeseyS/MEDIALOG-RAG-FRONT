@@ -1,6 +1,6 @@
 import type { Plugin, Connect } from 'vite'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { answerText, helpPage, imageSvg, sections } from './data'
+import { answerText, helpPage, imageSvg, sections, tasks } from './data'
 
 interface Account {
   email: string
@@ -221,6 +221,36 @@ export function mockApi(): Plugin {
       }
       queries.unshift(record)
       json(res, 200, { sections: kind.empty ? [] : sections, query_id: record.query_id })
+      return
+    }
+
+    if (url === '/api/v1/tasks/search' && method === 'POST') {
+      const body = await readBody(req)
+      if (!body) {
+        fail(res, 400, 'malformed json')
+        return
+      }
+      const query = String(body.query ?? '').trim()
+      if (query === '') {
+        fail(res, 400, 'empty query')
+        return
+      }
+      if (query.toLowerCase().includes('ошибка')) {
+        fail(res, 500, 'search failed')
+        return
+      }
+
+      await wait(400)
+      const text = query.toLowerCase()
+      const unavailable = text.includes('недоступно') || healthStatus === 'degraded'
+      const empty = text.includes('пусто')
+      queryCounter += 1
+      json(res, 200, {
+        degraded: unavailable,
+        ...(unavailable ? { reason: 'embedder unavailable' } : {}),
+        tasks: unavailable || empty ? [] : tasks,
+        query_id: queryCounter,
+      })
       return
     }
 

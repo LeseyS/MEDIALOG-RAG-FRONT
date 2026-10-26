@@ -1,13 +1,24 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { Source } from '@/api/types'
 import { Composer } from './Composer'
 
-function setup(value: string, busy = false) {
+function setup(value: string, busy = false, source: Source = 'help') {
   const onSubmit = vi.fn()
   const onChange = vi.fn()
-  render(<Composer value={value} onChange={onChange} onSubmit={onSubmit} busy={busy} />)
-  return { onSubmit, onChange }
+  const onSourceChange = vi.fn()
+  render(
+    <Composer
+      value={value}
+      onChange={onChange}
+      onSubmit={onSubmit}
+      busy={busy}
+      source={source}
+      onSourceChange={onSourceChange}
+    />,
+  )
+  return { onSubmit, onChange, onSourceChange }
 }
 
 describe('Composer', () => {
@@ -52,5 +63,27 @@ describe('Composer', () => {
 
     expect(onSubmit).not.toHaveBeenCalled()
     expect(screen.getByRole('button', { name: 'Ищу…' })).toBeDisabled()
+  })
+
+  it.each([
+    { name: 'switches to planfix tasks', from: 'help' as Source, click: 'Задачи Планфикса', want: 'tasks' },
+    { name: 'switches back to the help', from: 'tasks' as Source, click: 'Справка МИС', want: 'help' },
+  ])('$name', async ({ from, click, want }) => {
+    const { onSourceChange } = setup('', false, from)
+    const user = userEvent.setup()
+
+    await user.click(screen.getByRole('radio', { name: click }))
+
+    expect(onSourceChange).toHaveBeenCalledWith(want)
+  })
+
+  it.each([
+    { name: 'help field is labelled for the help', source: 'help' as Source, label: 'Вопрос по справке' },
+    { name: 'tasks field is labelled for planfix', source: 'tasks' as Source, label: 'Вопрос по задачам Планфикса' },
+  ])('$name', ({ source, label }) => {
+    setup('', false, source)
+
+    expect(screen.getByLabelText(label)).toBeInTheDocument()
+    expect(screen.getByRole('radio', { checked: true })).toBeInTheDocument()
   })
 })

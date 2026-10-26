@@ -1,19 +1,21 @@
 import { memo, useEffect, useMemo } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { answerQuestion, searchSections } from '@/api/endpoints'
-import type { AnswerResponse, SectionResponse } from '@/api/types'
+import type { AnswerResponse, SectionResponse, Source } from '@/api/types'
 import { viewAnswer } from '@/lib/answer'
 import { inlineAnswerImages } from '@/lib/images'
 import { humanMessage } from '@/lib/errors'
 import { Markdown } from '@/components/Markdown'
 import { Notice } from '@/components/Notice'
 import { Waiting } from '@/components/Waiting'
+import { Failed } from './Failed'
 import { Feedback } from './Feedback'
 import { SectionList } from './Sections'
 
 export interface TurnState {
   id: string
   query: string
+  source: Source
 }
 
 export const Turn = memo(function Turn({
@@ -21,7 +23,7 @@ export const Turn = memo(function Turn({
   onEdit,
 }: {
   turn: TurnState
-  onEdit: (id: string, query: string) => void
+  onEdit: (id: string, query: string, source: Source) => void
 }) {
   const client = useQueryClient()
 
@@ -66,7 +68,7 @@ export const Turn = memo(function Turn({
             queryId={answer.data.query_id ?? search.data?.query_id}
           />
         ) : answer.isError ? (
-          <Failed message={humanMessage(answer.error)} onRetry={retry} onEdit={() => onEdit(turn.id, turn.query)} />
+          <Failed message={humanMessage(answer.error)} onRetry={retry} onEdit={() => onEdit(turn.id, turn.query, turn.source)} />
         ) : (
           <Pending sections={search.data?.sections ?? []} />
         )}
@@ -115,41 +117,5 @@ function Pending({ sections }: { sections: SectionResponse[] }) {
       {sections.length > 0 && <SectionList sections={sections} title="Что нашлось" />}
       <Waiting label={sections.length > 0 ? 'Читаю разделы справки' : 'Ищу разделы справки'} />
     </div>
-  )
-}
-
-function Failed({
-  message,
-  onRetry,
-  onEdit,
-}: {
-  message: string
-  onRetry: () => void
-  onEdit: () => void
-}) {
-  return (
-    <Notice
-      tone="danger"
-      action={
-        <span className="flex gap-2">
-          <button
-            type="button"
-            onClick={onRetry}
-            className="rounded-lg border border-danger/30 px-3 py-1 text-sm text-danger"
-          >
-            Повторить
-          </button>
-          <button
-            type="button"
-            onClick={onEdit}
-            className="rounded-lg border border-line px-3 py-1 text-sm text-ink"
-          >
-            Изменить вопрос
-          </button>
-        </span>
-      }
-    >
-      {message}
-    </Notice>
   )
 }

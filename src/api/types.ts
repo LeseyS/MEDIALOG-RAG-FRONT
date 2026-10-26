@@ -39,6 +39,27 @@ export interface AnswerResponse {
   query_id?: number
 }
 
+export type Source = 'help' | 'tasks'
+
+export interface TaskResponse {
+  task_id: number
+  title: string
+  summary: string
+  url: string
+  status: string
+  keywords: string[]
+  created_at: string
+  last_activity_at?: string
+  score: number
+}
+
+export interface TaskSearchResponse {
+  degraded: boolean
+  reason?: 'embedder unavailable'
+  tasks: TaskResponse[]
+  query_id?: number
+}
+
 export interface ComponentResponse {
   ok: boolean
   error?: string

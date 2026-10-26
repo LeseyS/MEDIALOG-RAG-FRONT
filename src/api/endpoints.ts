@@ -5,11 +5,16 @@ import type {
   HistoryItem,
   HistoryResponse,
   SearchResponse,
+  TaskSearchResponse,
   User,
 } from './types'
 
 export function searchSections(query: string, signal?: AbortSignal): Promise<SearchResponse> {
   return request<SearchResponse>('/api/v1/search', { method: 'POST', body: { query }, signal })
+}
+
+export function searchTasks(query: string, signal?: AbortSignal): Promise<TaskSearchResponse> {
+  return request<TaskSearchResponse>('/api/v1/tasks/search', { method: 'POST', body: { query }, signal })
 }
 
 export function answerQuestion(query: string, signal?: AbortSignal): Promise<AnswerResponse> {

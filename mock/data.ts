@@ -177,3 +177,52 @@ export function imageSvg(id: number, caption: string): string {
     '</svg>',
   ].join('')
 }
+
+export interface MockTask {
+  task_id: number
+  title: string
+  summary: string
+  url: string
+  status: string
+  keywords: string[]
+  created_at: string
+  last_activity_at?: string
+  score: number
+}
+
+export const tasks: MockTask[] = [
+  {
+    task_id: 1001,
+    title: 'Пациенту не приходит смс с кодом подтверждения при прикреплении',
+    summary:
+      'Пациенты жаловались, что код подтверждения не приходит. Причина — сервис рассылки отклонял номера без кода страны. ' +
+      'Номера приводятся к формату +7 перед отправкой, добавлена повторная отправка кода.',
+    url: 'https://example.planfix.ru/task/1001',
+    status: 'выполнена',
+    keywords: ['прикрепление', 'смс', 'код подтверждения'],
+    created_at: '2025-03-10T09:00:00Z',
+    last_activity_at: '2025-03-18T14:30:00Z',
+    score: 0.68,
+  },
+  {
+    task_id: 1002,
+    title: 'Выбор способа получения кода в форме прикрепления',
+    summary: 'В форму прикрепления добавлен выбор: получить код по смс или звонком. По умолчанию — смс.',
+    url: 'https://example.planfix.ru/task/1002',
+    status: 'в работе',
+    keywords: ['прикрепление', 'интерфейс', 'код'],
+    created_at: '2025-04-02T08:15:00Z',
+    score: 0.61,
+  },
+  {
+    task_id: 1003,
+    title: 'Повторная отправка кода блокировалась на десять минут',
+    summary: 'Ограничение на повторную отправку сокращено до одной минуты, счётчик попыток сбрасывается после успешного входа.',
+    url: 'https://example.planfix.ru/task/1003',
+    status: 'отложена',
+    keywords: ['код', 'ограничения'],
+    created_at: '2025-05-20T11:40:00Z',
+    last_activity_at: '2025-06-01T10:00:00Z',
+    score: 0.52,
+  },
+]

@@ -1,19 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useIsFetching } from '@tanstack/react-query'
-import type { HistoryItem } from '@/api/types'
+import type { HistoryItem, Source } from '@/api/types'
 import { useAuth } from '@/features/auth/AuthContext'
 import { HistorySidebar } from '@/features/history/HistorySidebar'
 import { HistoryView } from '@/features/history/HistoryView'
 import { HealthBanner } from '@/components/HealthBanner'
 import { Composer } from './Composer'
+import { TaskTurn } from './TaskTurn'
 import { Turn } from './Turn'
 import type { TurnState } from './Turn'
 
-const samples = [
-  'как настроить сетку расписания',
-  'как добавить нового пациента',
-  'как выгрузить счета в ОМС',
-]
+const samples: Record<Source, string[]> = {
+  help: ['как настроить сетку расписания', 'как добавить нового пациента', 'как выгрузить счета в ОМС'],
+  tasks: [
+    'пациенту не приходит смс с кодом при прикреплении',
+    'в личном кабинете висят старые услуги',
+    'для процедуры формируется пустой pdf',
+  ],
+}
 
 let counter = 0
 
@@ -26,6 +30,7 @@ export function ChatPage() {
   const auth = useAuth()
   const [turns, setTurns] = useState<TurnState[]>([])
   const [draft, setDraft] = useState('')
+  const [source, setSource] = useState<Source>('help')
   const [viewing, setViewing] = useState<HistoryItem | null>(null)
   const [sidebar, setSidebar] = useState(false)
   const bottom = useRef<HTMLDivElement>(null)
@@ -42,14 +47,15 @@ export function ChatPage() {
       if (text === '' || busy) return
 
       setViewing(null)
-      setTurns((current) => [...current, { id: nextTurnId(), query: text }])
+      setTurns((current) => [...current, { id: nextTurnId(), query: text, source }])
       setDraft('')
     },
-    [busy],
+    [busy, source],
   )
 
-  const edit = useCallback((id: string, query: string) => {
+  const edit = useCallback((id: string, query: string, from: Source) => {
     setTurns((current) => current.filter((turn) => turn.id !== id))
+    setSource(from)
     setDraft(query)
   }, [])
 
@@ -91,17 +97,28 @@ export function ChatPage() {
                 <HistoryView item={viewing} onAskAgain={ask} />
               </>
             ) : turns.length === 0 ? (
-              <Empty onPick={ask} />
+              <Empty source={source} onPick={ask} />
             ) : (
-              turns.map((turn) => (
-                <Turn key={turn.id} turn={turn} onEdit={edit} />
-              ))
+              turns.map((turn) =>
+                turn.source === 'tasks' ? (
+                  <TaskTurn key={turn.id} turn={turn} onEdit={edit} />
+                ) : (
+                  <Turn key={turn.id} turn={turn} onEdit={edit} />
+                ),
+              )
             )}
             <div ref={bottom} />
           </div>
         </main>
 
-        <Composer value={draft} onChange={setDraft} onSubmit={() => ask(draft)} busy={busy} />
+        <Composer
+          value={draft}
+          onChange={setDraft}
+          onSubmit={() => ask(draft)}
+          busy={busy}
+          source={source}
+          onSourceChange={setSource}
+        />
       </div>
 
       {sidebar && (
@@ -116,16 +133,28 @@ export function ChatPage() {
   )
 }
 
-function Empty({ onPick }: { onPick: (query: string) => void }) {
+const intro: Record<Source, { title: string; text: string }> = {
+  help: {
+    title: 'Спросите, как сделать что-то в Медиалоге',
+    text:
+      'Ответ собирается по официальной справке МИС: сначала показываются найденные разделы, затем сам ответ ' +
+      'со скриншотами и ссылками на источники. Если в справке ответа нет, так и будет написано.',
+  },
+  tasks: {
+    title: 'Найдите похожие задачи в Планфиксе',
+    text:
+      'Опишите проблему своими словами — найдутся задачи, где с ней уже сталкивались. ' +
+      'Ответа модели здесь нет: только список задач со ссылками в Планфикс.',
+  },
+}
+
+function Empty({ source, onPick }: { source: Source; onPick: (query: string) => void }) {
   return (
     <div className="mt-6 rounded-xl border border-line bg-surface p-5">
-      <h2 className="text-base font-semibold">Спросите, как сделать что-то в Медиалоге</h2>
-      <p className="mt-1 text-sm text-muted">
-        Ответ собирается по официальной справке МИС: сначала показываются найденные разделы, затем сам ответ
-        со скриншотами и ссылками на источники. Если в справке ответа нет, так и будет написано.
-      </p>
+      <h2 className="text-base font-semibold">{intro[source].title}</h2>
+      <p className="mt-1 text-sm text-muted">{intro[source].text}</p>
       <ul className="mt-4 flex flex-wrap gap-2">
-        {samples.map((sample) => (
+        {samples[source].map((sample) => (
           <li key={sample}>
             <button
               type="button"
