@@ -13,9 +13,11 @@ const byCode: Record<string, string> = {
   'search failed': 'Справочная база недоступна. Сообщите администратору.',
   'image lookup failed': 'Справочная база недоступна. Сообщите администратору.',
   'invalid credentials': 'Неверная почта или пароль.',
-  'email already registered': 'На эту почту уже есть учётная запись.',
-  'email domain not allowed': 'Регистрация разрешена только с корпоративной почты.',
   'password too short': 'Пароль слишком короткий — нужно не меньше десяти символов.',
+  'password too long': 'Пароль слишком длинный.',
+  'query too long': 'Вопрос слишком длинный — сократите до двух тысяч символов.',
+  'top_k is above the llm section limit': 'Запрошено слишком много разделов.',
+  'request body too large': 'Запрос слишком большой.',
   'too many attempts': 'Слишком много попыток входа. Подождите минуту.',
   unauthorized: 'Сессия закончилась, войдите заново.',
 }

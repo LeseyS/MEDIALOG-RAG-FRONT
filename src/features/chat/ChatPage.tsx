@@ -4,6 +4,7 @@ import type { Source } from '@/api/types'
 import { useAuth } from '@/features/auth/AuthContext'
 import { HealthBanner } from '@/components/HealthBanner'
 import { ThemeToggle } from '@/components/ThemeToggle'
+import { PasswordDialog } from '@/features/auth/PasswordDialog'
 import { Composer } from './Composer'
 import { TaskTurn } from './TaskTurn'
 import { Turn } from './Turn'
@@ -46,6 +47,7 @@ export function ChatPage() {
   const [turns, setTurns] = useState<TurnState[]>([])
   const [draft, setDraft] = useState('')
   const [source, setSource] = useState<Source>('help')
+  const [changingPassword, setChangingPassword] = useState(false)
   const bottom = useRef<HTMLDivElement>(null)
 
   const busy = useIsFetching({ queryKey: ['chat'] }) > 0
@@ -87,6 +89,13 @@ export function ChatPage() {
         <button
           type="button"
           className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-ink"
+          onClick={() => setChangingPassword(true)}
+        >
+          Пароль
+        </button>
+        <button
+          type="button"
+          className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-ink"
           onClick={auth.signOut}
         >
           Выйти
@@ -120,6 +129,8 @@ export function ChatPage() {
         source={source}
         onSourceChange={setSource}
       />
+
+      {changingPassword && <PasswordDialog onClose={() => setChangingPassword(false)} />}
     </div>
   )
 }

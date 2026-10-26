@@ -15,7 +15,6 @@ interface Query {
   reason?: string
 }
 
-const allowedDomain = 'clinic.local'
 const minPasswordLength = 10
 const accounts = new Map<string, Account>([['doctor@clinic.local', { email: 'doctor@clinic.local', password: 'password123' }]])
 const sessions = new Map<string, string>()
@@ -117,31 +116,6 @@ export function mockApi(): Plugin {
       return
     }
 
-    if (url === '/api/v1/auth/register' && method === 'POST') {
-      const body = await readBody(req)
-      if (!body) {
-        fail(res, 400, 'malformed json')
-        return
-      }
-      const email = String(body.email ?? '').toLowerCase()
-      const password = String(body.password ?? '')
-      if (!email.endsWith(`@${allowedDomain}`)) {
-        fail(res, 403, 'email domain not allowed')
-        return
-      }
-      if (password.length < minPasswordLength) {
-        fail(res, 400, 'password too short')
-        return
-      }
-      if (accounts.has(email)) {
-        fail(res, 409, 'email already registered')
-        return
-      }
-      accounts.set(email, { email, password })
-      json(res, 200, { email }, { 'Set-Cookie': `session=${newSession(email)}; HttpOnly; Path=/; SameSite=Lax` })
-      return
-    }
-
     if (url === '/api/v1/auth/login' && method === 'POST') {
       const body = await readBody(req)
       if (!body) {
@@ -165,6 +139,28 @@ export function mockApi(): Plugin {
     }
 
     const email = sessionEmail(req)
+
+    if (url === '/api/v1/auth/password' && method === 'POST') {
+      const body = await readBody(req)
+      const account = email ? accounts.get(email) : undefined
+      if (!account) {
+        fail(res, 401, 'unauthorized')
+        return
+      }
+      if (!body || String(body.current_password ?? '') !== account.password) {
+        fail(res, 401, 'invalid credentials')
+        return
+      }
+      const next = String(body.new_password ?? '')
+      if (next.length < minPasswordLength) {
+        fail(res, 400, 'password too short')
+        return
+      }
+      account.password = next
+      res.writeHead(204, { 'Set-Cookie': `session=${newSession(account.email)}; HttpOnly; Path=/; SameSite=Lax` })
+      res.end()
+      return
+    }
 
     if (url === '/api/v1/auth/me') {
       if (!email) {

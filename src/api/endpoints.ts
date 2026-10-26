@@ -23,8 +23,11 @@ export function health(): Promise<HealthResponse> {
   return request<HealthResponse>('/api/v1/health')
 }
 
-export function register(email: string, password: string): Promise<User> {
-  return request<User>('/api/v1/auth/register', { method: 'POST', body: { email, password } })
+export function changePassword(current: string, next: string): Promise<void> {
+  return request<void>('/api/v1/auth/password', {
+    method: 'POST',
+    body: { current_password: current, new_password: next },
+  })
 }
 
 export function login(email: string, password: string): Promise<User> {
