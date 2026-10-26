@@ -2,8 +2,6 @@ import { request } from './client'
 import type {
   AnswerResponse,
   HealthResponse,
-  HistoryItem,
-  HistoryResponse,
   SearchResponse,
   TaskSearchResponse,
   User,
@@ -50,9 +48,4 @@ export function sendFeedback(queryId: number, helpful: boolean, comment?: string
 
 export function clearFeedback(queryId: number): Promise<void> {
   return request<void>('/api/v1/feedback', { method: 'POST', body: { query_id: queryId, helpful: null } })
-}
-
-export async function historyList(): Promise<HistoryItem[]> {
-  const response = await request<HistoryResponse>('/api/v1/history')
-  return response.items
 }

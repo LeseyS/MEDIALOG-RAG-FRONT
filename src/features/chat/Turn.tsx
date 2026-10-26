@@ -1,5 +1,5 @@
-import { memo, useEffect, useMemo } from 'react'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { memo, useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { answerQuestion, searchSections } from '@/api/endpoints'
 import type { AnswerResponse, SectionResponse, Source } from '@/api/types'
 import { viewAnswer } from '@/lib/answer'
@@ -25,8 +25,6 @@ export const Turn = memo(function Turn({
   turn: TurnState
   onEdit: (id: string, query: string, source: Source) => void
 }) {
-  const client = useQueryClient()
-
   const search = useQuery({
     queryKey: ['chat', turn.id, 'search'],
     queryFn: ({ signal }) => searchSections(turn.query, signal),
@@ -43,11 +41,6 @@ export const Turn = memo(function Turn({
     refetchOnWindowFocus: false,
   })
 
-  useEffect(() => {
-    if (!answer.isFetched) return
-    void client.invalidateQueries({ queryKey: ['history'] })
-  }, [answer.isFetched, client])
-
   const retry = () => {
     if (search.isError) void search.refetch()
     void answer.refetch()
@@ -56,12 +49,12 @@ export const Turn = memo(function Turn({
   return (
     <article className="flex flex-col gap-3">
       <div className="flex justify-end">
-        <p className="max-w-[46rem] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-4 py-2 text-sm text-white">
+        <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-accent-soft px-4 py-2 text-sm text-ink">
           {turn.query}
         </p>
       </div>
 
-      <div className="rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-3">
+      <div>
         {answer.isSuccess ? (
           <Answered
             response={answer.data}

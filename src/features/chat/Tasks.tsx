@@ -29,7 +29,7 @@ function TaskCard({ task }: { task: TaskResponse }) {
   const active = formatTaskDate(task.last_activity_at)
 
   return (
-    <article className="rounded-lg border border-line bg-surface">
+    <article className="rounded-xl border border-line">
       <div className="flex flex-col gap-1 px-3 py-2">
         <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
           <h4 className="min-w-0 flex-1 text-sm font-semibold text-ink">
@@ -49,7 +49,7 @@ function TaskCard({ task }: { task: TaskResponse }) {
         {task.keywords.length > 0 && (
           <ul className="mt-1 flex flex-wrap gap-1">
             {task.keywords.map((keyword) => (
-              <li key={keyword} className="rounded-full bg-canvas px-2 py-0.5 text-xs text-muted">
+              <li key={keyword} className="rounded-full bg-raised px-2 py-0.5 text-xs text-muted">
                 {keyword}
               </li>
             ))}

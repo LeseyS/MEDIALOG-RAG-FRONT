@@ -52,7 +52,7 @@ export function AuthScreen() {
 
   return (
     <main className="flex min-h-full items-center justify-center p-4">
-      <div className="w-full max-w-sm rounded-xl border border-line bg-surface p-6 shadow-sm">
+      <div className="w-full max-w-sm rounded-2xl border border-line bg-surface p-6">
         <h1 className="text-lg font-semibold">Справка Медиалог</h1>
         <p className="mt-1 text-sm text-muted">
           {mode === 'login'
@@ -94,7 +94,7 @@ export function AuthScreen() {
           <button
             type="submit"
             disabled={entering.isPending}
-            className="mt-1 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60"
+            className="mt-1 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-on-primary disabled:opacity-60"
           >
             {entering.isPending ? 'Минуту…' : mode === 'login' ? 'Войти' : 'Зарегистрироваться'}
           </button>

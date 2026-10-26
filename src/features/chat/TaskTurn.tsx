@@ -30,12 +30,12 @@ export const TaskTurn = memo(function TaskTurn({
     <article className="flex flex-col gap-3">
       <div className="flex flex-col items-end gap-1">
         <span className="text-xs text-muted">Поиск по задачам Планфикса</span>
-        <p className="max-w-[46rem] whitespace-pre-wrap rounded-2xl rounded-br-sm bg-accent px-4 py-2 text-sm text-white">
+        <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-accent-soft px-4 py-2 text-sm text-ink">
           {turn.query}
         </p>
       </div>
 
-      <div className="rounded-2xl rounded-bl-sm border border-line bg-surface px-4 py-3">
+      <div>
         {search.isSuccess ? (
           <Found response={search.data} />
         ) : search.isError ? (

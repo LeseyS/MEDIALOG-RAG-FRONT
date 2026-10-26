@@ -11,14 +11,12 @@ interface Query {
   query_id: number
   query: string
   created_at: string
-  answer?: string
   degraded: boolean
   reason?: string
 }
 
 const allowedDomain = 'clinic.local'
 const minPasswordLength = 10
-const storeAnswers = process.env.MOCK_STORE_ANSWERS === 'true'
 const accounts = new Map<string, Account>([['doctor@clinic.local', { email: 'doctor@clinic.local', password: 'password123' }]])
 const sessions = new Map<string, string>()
 const queries: Query[] = []
@@ -277,7 +275,6 @@ export function mockApi(): Plugin {
       const answer = kind.degraded ? '' : answerText
       const record = queries.find((item) => item.query === query)
       if (record) {
-        record.answer = storeAnswers ? answer : undefined
         record.degraded = kind.degraded
         record.reason = kind.reason
       }
@@ -322,23 +319,6 @@ export function mockApi(): Plugin {
       return
     }
 
-    if (url === '/api/v1/history' && method === 'GET') {
-      json(res, 200, { items: queries.slice(0, 50) })
-      return
-    }
-
-
-    const historyItem = /^\/api\/v1\/history\/(\d+)$/.exec(url)
-    if (historyItem && method === 'GET') {
-      const item = queries.find((entry) => entry.query_id === Number(historyItem[1]))
-      if (!item) {
-        fail(res, 404, 'query not found')
-        return
-      }
-      json(res, 200, item)
-      return
-    }
-
     fail(res, 404, 'not found')
   }
 
@@ -347,7 +327,6 @@ export function mockApi(): Plugin {
     configureServer(server) {
       server.middlewares.use(handler)
       server.config.logger.info('[mock] API заглушка включена, вход doctor@clinic.local / password123')
-      if (storeAnswers) server.config.logger.info('[mock] тексты ответов сохраняются в историю')
     },
   }
 }

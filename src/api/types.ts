@@ -78,19 +78,6 @@ export interface User {
   email: string
 }
 
-export interface HistoryItem {
-  query_id: number
-  query: string
-  created_at: string
-  answer?: string
-  degraded: boolean
-  reason?: DegradedReason
-}
-
-export interface HistoryResponse {
-  items: HistoryItem[]
-}
-
 export interface ErrorResponse {
   error: string
 }

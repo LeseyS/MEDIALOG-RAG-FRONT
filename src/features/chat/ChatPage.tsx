@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useIsFetching } from '@tanstack/react-query'
-import type { HistoryItem, Source } from '@/api/types'
+import type { Source } from '@/api/types'
 import { useAuth } from '@/features/auth/AuthContext'
-import { HistorySidebar } from '@/features/history/HistorySidebar'
-import { HistoryView } from '@/features/history/HistoryView'
 import { HealthBanner } from '@/components/HealthBanner'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Composer } from './Composer'
 import { TaskTurn } from './TaskTurn'
 import { Turn } from './Turn'
@@ -19,6 +18,17 @@ const samples: Record<Source, string[]> = {
   ],
 }
 
+const intro: Record<Source, { title: string; text: string }> = {
+  help: {
+    title: 'Что нужно сделать в Медиалоге?',
+    text: 'Ответ по официальной справке МИС — со скриншотами и ссылками на разделы.',
+  },
+  tasks: {
+    title: 'С какой проблемой столкнулись?',
+    text: 'Найдутся задачи Планфикса, где с ней уже разбирались. Только ссылки, без ответа модели.',
+  },
+}
+
 let counter = 0
 
 function nextTurnId(): string {
@@ -31,22 +41,19 @@ export function ChatPage() {
   const [turns, setTurns] = useState<TurnState[]>([])
   const [draft, setDraft] = useState('')
   const [source, setSource] = useState<Source>('help')
-  const [viewing, setViewing] = useState<HistoryItem | null>(null)
-  const [sidebar, setSidebar] = useState(false)
   const bottom = useRef<HTMLDivElement>(null)
 
   const busy = useIsFetching({ queryKey: ['chat'] }) > 0
 
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
-  }, [turns.length, viewing])
+  }, [turns.length])
 
   const ask = useCallback(
     (query: string) => {
       const text = query.trim()
       if (text === '' || busy) return
 
-      setViewing(null)
       setTurns((current) => [...current, { id: nextTurnId(), query: text, source }])
       setDraft('')
     },
@@ -60,106 +67,66 @@ export function ChatPage() {
   }, [])
 
   return (
-    <div className="relative flex h-full overflow-hidden">
-      <HistorySidebar
-        open={sidebar}
-        activeId={viewing?.query_id ?? null}
-        onPick={(item) => {
-          setViewing(item)
-          setSidebar(false)
-        }}
-        onClose={() => setSidebar(false)}
-      />
-
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-line bg-surface px-4 py-3">
-          <button
-            type="button"
-            className="rounded-lg border border-line px-2 py-1 text-sm md:hidden"
-            onClick={() => setSidebar(true)}
-          >
-            История
-          </button>
-          <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">Справка Медиалог</h1>
-          <span className="hidden truncate text-sm text-muted sm:block">{auth.user?.email}</span>
-          <button type="button" className="text-sm text-accent hover:underline" onClick={auth.signOut}>
-            Выйти
-          </button>
-        </header>
-
-        <HealthBanner />
-
-        <main className="flex-1 overflow-y-auto px-4 py-4">
-          <div className="mx-auto flex max-w-3xl flex-col gap-6">
-            {viewing ? (
-              <>
-                <p className="text-xs uppercase tracking-wide text-muted">Из истории</p>
-                <HistoryView item={viewing} onAskAgain={ask} />
-              </>
-            ) : turns.length === 0 ? (
-              <Empty source={source} onPick={ask} />
-            ) : (
-              turns.map((turn) =>
-                turn.source === 'tasks' ? (
-                  <TaskTurn key={turn.id} turn={turn} onEdit={edit} />
-                ) : (
-                  <Turn key={turn.id} turn={turn} onEdit={edit} />
-                ),
-              )
-            )}
-            <div ref={bottom} />
-          </div>
-        </main>
-
-        <Composer
-          value={draft}
-          onChange={setDraft}
-          onSubmit={() => ask(draft)}
-          busy={busy}
-          source={source}
-          onSourceChange={setSource}
-        />
-      </div>
-
-      {sidebar && (
+    <div className="flex h-full flex-col">
+      <header className="flex items-center gap-2 px-4 py-2">
+        <h1 className="flex min-w-0 flex-1 items-center gap-2 truncate text-sm font-semibold">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+          Медиалог
+        </h1>
+        <span className="hidden truncate text-xs text-muted sm:block">{auth.user?.email}</span>
+        <ThemeToggle />
         <button
           type="button"
-          aria-label="Закрыть историю"
-          className="absolute inset-0 z-20 bg-black/20 md:hidden"
-          onClick={() => setSidebar(false)}
-        />
-      )}
+          className="rounded-md px-2 py-1 text-xs text-muted transition-colors hover:bg-raised hover:text-ink"
+          onClick={auth.signOut}
+        >
+          Выйти
+        </button>
+      </header>
+
+      <HealthBanner />
+
+      <main className="flex-1 overflow-y-auto px-4">
+        <div className="mx-auto flex max-w-3xl flex-col gap-8 py-6">
+          {turns.length === 0 ? (
+            <Empty source={source} onPick={ask} />
+          ) : (
+            turns.map((turn) =>
+              turn.source === 'tasks' ? (
+                <TaskTurn key={turn.id} turn={turn} onEdit={edit} />
+              ) : (
+                <Turn key={turn.id} turn={turn} onEdit={edit} />
+              ),
+            )
+          )}
+          <div ref={bottom} />
+        </div>
+      </main>
+
+      <Composer
+        value={draft}
+        onChange={setDraft}
+        onSubmit={() => ask(draft)}
+        busy={busy}
+        source={source}
+        onSourceChange={setSource}
+      />
     </div>
   )
 }
 
-const intro: Record<Source, { title: string; text: string }> = {
-  help: {
-    title: 'Спросите, как сделать что-то в Медиалоге',
-    text:
-      'Ответ собирается по официальной справке МИС: сначала показываются найденные разделы, затем сам ответ ' +
-      'со скриншотами и ссылками на источники. Если в справке ответа нет, так и будет написано.',
-  },
-  tasks: {
-    title: 'Найдите похожие задачи в Планфиксе',
-    text:
-      'Опишите проблему своими словами — найдутся задачи, где с ней уже сталкивались. ' +
-      'Ответа модели здесь нет: только список задач со ссылками в Планфикс.',
-  },
-}
-
 function Empty({ source, onPick }: { source: Source; onPick: (query: string) => void }) {
   return (
-    <div className="mt-6 rounded-xl border border-line bg-surface p-5">
-      <h2 className="text-base font-semibold">{intro[source].title}</h2>
-      <p className="mt-1 text-sm text-muted">{intro[source].text}</p>
-      <ul className="mt-4 flex flex-wrap gap-2">
+    <div className="flex flex-col items-center pt-[12vh] text-center">
+      <h2 className="text-2xl font-semibold tracking-tight">{intro[source].title}</h2>
+      <p className="mt-2 max-w-md text-sm text-muted">{intro[source].text}</p>
+      <ul className="mt-6 flex flex-wrap justify-center gap-2">
         {samples[source].map((sample) => (
           <li key={sample}>
             <button
               type="button"
               onClick={() => onPick(sample)}
-              className="rounded-full border border-line px-3 py-1 text-sm text-ink hover:border-accent hover:text-accent"
+              className="rounded-full border border-line px-3 py-1.5 text-sm text-muted transition-colors hover:border-accent/50 hover:text-accent"
             >
               {sample}
             </button>

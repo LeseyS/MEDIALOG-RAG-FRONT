@@ -37,7 +37,7 @@ function Picture({ src, alt }: { src?: string; alt?: string }) {
     <button
       type="button"
       onClick={() => open(image)}
-      className="my-2 block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-canvas text-left"
+      className="my-2 block w-full cursor-zoom-in overflow-hidden rounded-lg border border-line bg-white text-left"
     >
       <img src={image.url} alt={image.caption} loading="lazy" className="mx-auto max-h-80 w-auto object-contain" />
       <span className="block border-t border-line bg-surface px-3 py-2 text-xs text-muted">{image.caption}</span>

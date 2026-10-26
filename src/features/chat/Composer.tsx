@@ -2,12 +2,12 @@ import { useEffect, useRef } from 'react'
 import type { Source } from '@/api/types'
 
 const sources: { value: Source; label: string; field: string; placeholder: string }[] = [
-  { value: 'help', label: 'Справка МИС', field: 'Вопрос по справке', placeholder: 'Как настроить сетку расписания?' },
+  { value: 'help', label: 'Справка МИС', field: 'Вопрос по справке', placeholder: 'Спросите, как сделать что-то в Медиалоге' },
   {
     value: 'tasks',
     label: 'Задачи Планфикса',
     field: 'Вопрос по задачам Планфикса',
-    placeholder: 'Опишите проблему: пациенту не приходит смс с кодом',
+    placeholder: 'Опишите проблему своими словами',
   },
 ]
 
@@ -37,6 +37,7 @@ export function Composer({
 
   const ready = value.trim() !== '' && !busy
   const current = sources.find((item) => item.value === source) ?? sources[0]
+  const action = busy ? 'Ищу…' : source === 'tasks' ? 'Найти' : 'Спросить'
 
   const keyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key !== 'Enter' || event.shiftKey) return
@@ -45,26 +46,8 @@ export function Composer({
   }
 
   return (
-    <div className="border-t border-line bg-surface px-4 py-3">
-      <div role="radiogroup" aria-label="Где искать" className="mx-auto mb-2 flex max-w-3xl gap-1">
-        {sources.map((item) => (
-          <button
-            key={item.value}
-            type="button"
-            role="radio"
-            aria-checked={item.value === source}
-            onClick={() => onSourceChange(item.value)}
-            className={`rounded-full border px-3 py-1 text-xs transition-colors ${
-              item.value === source
-                ? 'border-accent bg-accent-soft text-accent'
-                : 'border-line bg-surface text-muted hover:text-ink'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
-      <div className="mx-auto flex max-w-3xl items-end gap-2">
+    <div className="px-4 pb-4">
+      <div className="mx-auto max-w-3xl rounded-2xl border border-line bg-surface transition-colors focus-within:border-accent/50">
         <label className="sr-only" htmlFor="composer">
           {current.field}
         </label>
@@ -76,20 +59,41 @@ export function Composer({
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={keyDown}
           placeholder={current.placeholder}
-          className="max-h-52 flex-1 resize-none rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-accent"
+          className="block max-h-52 w-full resize-none bg-transparent px-4 pt-3 pb-1 text-sm outline-none placeholder:text-muted"
         />
-        <button
-          type="button"
-          disabled={!ready}
-          onClick={onSubmit}
-          className="h-10 shrink-0 rounded-xl bg-accent px-4 text-sm font-medium text-white disabled:opacity-40"
-        >
-          {busy ? 'Ищу…' : source === 'tasks' ? 'Найти' : 'Спросить'}
-        </button>
+        <div className="flex items-center gap-2 px-2 pb-2">
+          <div role="radiogroup" aria-label="Где искать" className="flex gap-1">
+            {sources.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                role="radio"
+                aria-checked={item.value === source}
+                onClick={() => onSourceChange(item.value)}
+                className={`rounded-full px-3 py-1 text-xs transition-colors ${
+                  item.value === source ? 'bg-accent-soft text-accent' : 'text-muted hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            disabled={!ready}
+            onClick={onSubmit}
+            aria-label={action}
+            title={action}
+            className="ml-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary transition-opacity disabled:opacity-25"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" aria-hidden="true">
+              <path d="M12 19V5M5 12l7-7 7 7" />
+            </svg>
+          </button>
+        </div>
       </div>
-      <p className="mx-auto mt-2 max-w-3xl text-xs text-muted">
-        Enter — отправить, Shift+Enter — перенос строки. Каждый вопрос задаётся заново: ассистент не помнит
-        предыдущие.
+      <p className="mx-auto mt-2 hidden max-w-3xl text-center text-xs text-muted sm:block">
+        Enter — отправить, Shift+Enter — новая строка. Каждый вопрос задаётся заново.
       </p>
     </div>
   )

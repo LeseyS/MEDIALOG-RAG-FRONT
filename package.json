@@ -13,9 +13,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm run test",
+    "release": "scripts/release.sh",
     "dev:mock:down": "VITE_USE_MOCK=true MOCK_HEALTH=down vite --port 5174",
-    "dev:mock:degraded": "VITE_USE_MOCK=true MOCK_HEALTH=degraded vite",
-    "dev:mock:answers": "VITE_USE_MOCK=true MOCK_STORE_ANSWERS=true vite"
+    "dev:mock:degraded": "VITE_USE_MOCK=true MOCK_HEALTH=degraded vite"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.0",

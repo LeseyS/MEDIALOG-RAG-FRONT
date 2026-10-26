@@ -30,7 +30,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     onSettled: () => {
       client.setQueryData(authKey, null)
       client.removeQueries({ queryKey: ['chat'] })
-      client.removeQueries({ queryKey: ['history'] })
     },
   })
 

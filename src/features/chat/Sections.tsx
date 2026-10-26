@@ -27,7 +27,7 @@ function SectionCard({ section }: { section: SectionResponse }) {
   const path = section.breadcrumbs.join(' › ')
 
   return (
-    <article className="rounded-lg border border-line bg-surface">
+    <article className="rounded-xl border border-line">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-1 px-3 py-2">
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-semibold text-ink">{section.title}</h4>
