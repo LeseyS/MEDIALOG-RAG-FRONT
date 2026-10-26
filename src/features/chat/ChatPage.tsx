@@ -18,6 +18,11 @@ const samples: Record<Source, string[]> = {
   ],
 }
 
+const heading: Record<Source, string> = {
+  help: 'Справка МИС Медиалог',
+  tasks: 'Задачи Планфикса',
+}
+
 const intro: Record<Source, { title: string; text: string }> = {
   help: {
     title: 'Что нужно сделать в Медиалоге?',
@@ -46,6 +51,10 @@ export function ChatPage() {
   const busy = useIsFetching({ queryKey: ['chat'] }) > 0
 
   useEffect(() => {
+    document.title = heading[source]
+  }, [source])
+
+  useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [turns.length])
 
@@ -71,7 +80,7 @@ export function ChatPage() {
       <header className="flex items-center gap-2 px-4 py-2">
         <h1 className="flex min-w-0 flex-1 items-center gap-2 truncate text-sm font-semibold">
           <span className="h-2 w-2 shrink-0 rounded-full bg-accent" aria-hidden="true" />
-          Медиалог
+          {heading[source]}
         </h1>
         <span className="hidden truncate text-xs text-muted sm:block">{auth.user?.email}</span>
         <ThemeToggle />
